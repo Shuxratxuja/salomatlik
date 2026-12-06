@@ -227,11 +227,11 @@ let lbReq=0;
 function loadLB(){
   const k=key(),my=++lbReq;
   $("lbn").textContent="Yuklanmoqda…";
-  fetch("/api/results?range="+encodeURIComponent(k)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+  fetch("/api/results?range="+encodeURIComponent(k)).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"");return j}).then(j=>{
     if(my!==lbReq)return;
     rows=(j.items||[]).map(x=>({id:String(x.id||""),name:String(x.name||""),s:Number(x.s)||0,n:Number(x.n)||0,at:Number(x.at)||0}));
     drawLB();
-  }).catch(()=>{if(my===lbReq){$("lb").classList.remove("hide");$("lbl").innerHTML="";$("lbn").textContent="Natijalarni yuklab bo'lmadi."}});
+  }).catch(e=>{if(my===lbReq){$("lb").classList.remove("hide");$("lbl").innerHTML="";$("lbn").textContent="Natijalarni yuklab bo'lmadi. "+(e&&e.message||"")}});
 }
 chips();
 }

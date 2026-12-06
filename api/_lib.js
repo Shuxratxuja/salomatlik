@@ -1,19 +1,79 @@
 import crypto from "node:crypto";
 
-// Upstash Redis REST (Vercel Marketplace "Upstash for Redis" sets KV_* names)
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Storage: Upstash REST (KV_REST_API_* / UPSTASH_REDIS_REST_*, any prefix) or a plain REDIS_URL.
+const env = process.env;
+const findEnv = (suffixes) => {
+  for (const sfx of suffixes) {
+    if (env[sfx]) return env[sfx];
+    const k = Object.keys(env).find((n) => n.endsWith("_" + sfx) && env[n]);
+    if (k) return env[k];
+  }
+  return "";
+};
+const REST_URL = findEnv(["KV_REST_API_URL", "UPSTASH_REDIS_REST_URL"]);
+const REST_TOKEN = findEnv(["KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN"]);
+const TCP_URL = findEnv(["REDIS_URL", "KV_URL"]);
+
+export function storageInfo() {
+  return { rest: !!(REST_URL && REST_TOKEN), tcp: !!TCP_URL, admin: !!env.ADMIN_PASSWORD };
+}
 
 export async function redis(...cmd) {
-  if (!URL_ || !TOKEN) throw new Error("Redis sozlanmagan: KV_REST_API_URL va KV_REST_API_TOKEN kerak");
-  const r = await fetch(URL_, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cmd),
+  if (REST_URL && REST_TOKEN) {
+    const r = await fetch(REST_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${REST_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(cmd),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(j.error || `Redis xatosi ${r.status}`);
+    return j.result;
+  }
+  if (TCP_URL) return tcpCommand(TCP_URL, cmd.map(String));
+  throw new Error("Baza ulanmagan: Vercel'da Storage → Redis (Upstash) yarating, loyihaga ulang va Redeploy qiling");
+}
+
+// Minimal RESP client for redis:// and rediss:// URLs (no npm packages).
+async function tcpCommand(url, cmd) {
+  const { default: net } = await import("node:net");
+  const { default: tls } = await import("node:tls");
+  const u = new URL(url);
+  const secure = u.protocol === "rediss:";
+  const port = Number(u.port) || 6379;
+  const enc = (a) => `*${a.length}\r\n` + a.map((x) => `$${Buffer.byteLength(x)}\r\n${x}\r\n`).join("");
+  const pre = [];
+  const pass = decodeURIComponent(u.password || ""), user = decodeURIComponent(u.username || "");
+  if (pass) pre.push(user && user !== "default" ? ["AUTH", user, pass] : ["AUTH", pass]);
+  const all = [...pre, cmd];
+  return new Promise((resolve, reject) => {
+    const sock = secure ? tls.connect({ host: u.hostname, port, servername: u.hostname }) : net.connect({ host: u.hostname, port });
+    let buf = Buffer.alloc(0); const replies = [];
+    const timer = setTimeout(() => { sock.destroy(); reject(new Error("Redis javob bermadi")); }, 8000);
+    const done = (err, v) => { clearTimeout(timer); sock.end(); err ? reject(err) : resolve(v); };
+    sock.on("error", (e) => done(new Error("Redis ulanish xatosi: " + e.message)));
+    sock.on(secure ? "secureConnect" : "connect", () => sock.write(all.map(enc).join("")));
+    sock.on("data", (d) => {
+      buf = Buffer.concat([buf, d]);
+      for (;;) {
+        const r = parse(buf, 0);
+        if (!r) break;
+        buf = buf.subarray(r.end); replies.push(r.v);
+        if (r.v instanceof Error) return done(r.v);
+        if (replies.length === all.length) return done(null, replies[replies.length - 1]);
+      }
+    });
   });
-  const j = await r.json();
-  if (!r.ok || j.error) throw new Error(j.error || `Redis xatosi ${r.status}`);
-  return j.result;
+}
+function parse(b, i) {
+  const nl = b.indexOf("\r\n", i); if (nl < 0) return null;
+  const t = String.fromCharCode(b[i]), line = b.toString("utf8", i + 1, nl), next = nl + 2;
+  if (t === "+") return { v: line, end: next };
+  if (t === "-") return { v: new Error(line), end: next };
+  if (t === ":") return { v: Number(line), end: next };
+  if (t === "$") { const n = Number(line); if (n < 0) return { v: null, end: next }; if (b.length < next + n + 2) return null; return { v: b.toString("utf8", next, next + n), end: next + n + 2 }; }
+  if (t === "*") { const n = Number(line); if (n < 0) return { v: null, end: next }; const out = []; let p = next; for (let k = 0; k < n; k++) { const r = parse(b, p); if (!r) return null; out.push(r.v); p = r.end; } return { v: out, end: p }; }
+  if (t === "%") { const n = Number(line) * 2; const out = []; let p = next; for (let k = 0; k < n; k++) { const r = parse(b, p); if (!r) return null; out.push(r.v); p = r.end; } return { v: out, end: p }; }
+  return { v: new Error("Noma'lum Redis javobi"), end: b.length };
 }
 
 // HGETALL returns a flat [field, value, field, value, ...] array

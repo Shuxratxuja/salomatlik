@@ -10,11 +10,13 @@ Hech qanday npm paket yo'q: oddiy HTML + Vercel serverless funksiyalari (`/api`)
 ## Vercel'ga joylash
 
 1. Vercel → **Add New → Project** → shu GitHub reponi import qiling (Framework: **Other**, build sozlamalari kerak emas) → Deploy.
-2. Loyiha ichida **Storage → Create Database → Upstash for Redis** (bepul reja) → loyihaga ulang. Bu `KV_REST_API_URL` va `KV_REST_API_TOKEN` o'zgaruvchilarini avtomatik qo'shadi.
+2. Loyiha ichida **Storage → Create Database → Upstash for Redis** yoki **Redis** (bepul reja) → loyihaga ulang. Kod `KV_REST_API_URL`/`KV_REST_API_TOKEN`, `UPSTASH_REDIS_REST_*` yoki `REDIS_URL` ni o'zi topadi.
 3. **Settings → Environment Variables** ga qo'shing:
    - `ADMIN_LOGIN` — masalan `admin`
    - `ADMIN_PASSWORD` — kuchli parol
 4. **Deployments → Redeploy**, shunda yangi o'zgaruvchilar ishlaydi.
+
+Tekshirish: `/api/health` — baza va admin parol sozlanganini ko'rsatadi.
 
 Parol faqat serverda turadi, sahifa kodida ko'rinmaydi. Kirgandan keyin brauzerda 12 soatlik imzolangan token saqlanadi.
 
