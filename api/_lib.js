@@ -12,7 +12,7 @@ const findEnv = (suffixes) => {
 };
 const REST_URL = findEnv(["KV_REST_API_URL", "UPSTASH_REDIS_REST_URL"]);
 const REST_TOKEN = findEnv(["KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN"]);
-const TCP_URL = findEnv(["REDIS_URL", "KV_URL"]);
+const TCP_URL = findEnv(["REDIS_URL", "KV_URL", "STORAGE_URL"]);
 
 export function storageInfo() {
   return { rest: !!(REST_URL && REST_TOKEN), tcp: !!TCP_URL, admin: !!env.ADMIN_PASSWORD };
