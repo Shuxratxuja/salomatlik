@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamoat salomatligi testi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical exam sheet
+   IDEA: printed answer sheet with bubble marks
+   PICTURE: the live question card itself
+   COLOUR+TYPE: white / deep teal, coral for wrong, green for right; Onest
+   LAYOUT: one centred column, score ring on results */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f8,#0d1415);--card:light-dark(#fff,#152022);--ink:light-dark(#0f1c1e,#e8f0f0);--mute:light-dark(#5b6b6d,#98a9ab);--line:light-dark(#d9e2e3,#2a393b);--teal:light-dark(#0f5257,#5cc2c6);--tealbg:light-dark(#e3f0f0,#183336);--ok:light-dark(#1d7a46,#4fd18b);--okbg:light-dark(#e4f5ea,#16301f);--no:light-dark(#c2410c,#ff8a5c);--nobg:light-dark(#fdeee6,#3a2017)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px 64px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}
+button,input{font:inherit}
+.btn{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--teal);color:light-dark(#fff,#0d1415);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Jamoat salomatligi testi</h1>
+<p class="sub">150 ta savol. Har 10 tadan alohida yoki boshidan ketma-ket qo'shib ishlashingiz mumkin. Savollar va javoblar tartibi har safar aralashadi.</p>
+
+<style>
+.start label{display:block;font-weight:600;margin-bottom:8px}
+.start input{width:100%;min-height:48px;font-size:16px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:16px}
+.start .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.start small{color:var(--mute)}
+.mode{display:flex;gap:6px;margin:4px 0 12px;padding:4px;background:var(--tealbg);border-radius:12px;width:max-content;max-width:100%}
+.mode button{min-height:40px;padding:0 14px;border-radius:9px;border:0;background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.mode button.on{background:var(--card);color:var(--teal);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:20px}
+.chips button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
+.chips button.on{border-color:var(--teal);background:var(--teal);color:light-dark(#fff,#0d1415)}
+.chips button:focus-visible,.mode button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+<section id="start" class="card start">
+  <label for="nm">Ismingiz</label>
+  <input id="nm" maxlength="30" placeholder="Masalan: Shuxrat" autocomplete="name">
+  <label>Qaysi savollar?</label>
+  <div class="mode" id="md"><button data-m="b" class="on">Har 10 tadan</button><button data-m="c">Ketma-ket qo'shib</button></div>
+  <div class="chips" id="ch"></div>
+  <div class="row"><button class="btn" id="go">Testni boshlash</button><small id="gi"></small></div>
+  <p style="margin:14px 0 0;font-size:13px;color:var(--mute)">Javoblaringiz test egasiga (admin) ko'rinadi.</p>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.q{font-size:clamp(18px,2.6vw,21px);font-weight:700;line-height:1.35;margin:0 0 18px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--teal);background:var(--tealbg)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:14px;color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok b{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{border-color:var(--no);background:var(--nobg)}.opt.no b{background:var(--no);border-color:var(--no);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin:16px 0 0;padding:12px 14px;border-radius:12px;font-size:15px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+.fb strong{display:block}
+.nav{display:flex;justify-content:flex-end;margin-top:18px}
+</style>
+<section id="quiz" class="card hide">
+  <div class="top"><span id="cnt"></span><span id="sc"></span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <p class="q" id="qt"></p>
+  <div class="opts" id="op"></div>
+  <div id="fb"></div>
+  <div class="nav"><button class="btn" id="nx" disabled>Keyingi</button></div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line) 0)}
+.ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring strong{font-size:34px;font-weight:800}
+.ring span{font-size:13px;color:var(--mute)}
+.res h2{margin:0 0 6px;font-size:24px;line-height:1.15}
+.res p{margin:0 0 14px;color:var(--mute)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.rev{margin-top:24px}
+.rev h3,.lb h3{font-size:17px;margin:0 0 10px}
+.rv{padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.rv p{margin:0 0 4px;font-weight:600}
+.rv .y{color:var(--no)}.rv .c{color:var(--ok)}
+@media(max-width:520px){.res{grid-template-columns:1fr;justify-items:start}}
+</style>
+<section id="end" class="hide">
+  <div class="card">
+    <div class="res">
+      <div class="ring" id="rg"><div><span><strong id="rs"></strong><br><span id="rt">/ 10</span></span></div></div>
+      <div><h2 id="rh"></h2><p id="rp"></p>
+        <div class="acts"><button class="btn" id="cp">Natijani nusxalash</button><button class="btn ghost" id="again">Qayta ishlash</button></div>
+        <p id="cpm" style="margin:10px 0 0;font-size:14px"></p>
+      </div>
+    </div>
+    <div class="rev" id="rev"></div>
+  </div>
+</section>
+
+<style>
+.lb{margin-top:20px}
+.lb ol{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lb li em{font-style:normal;color:var(--mute);font-size:14px}
+.lb li .s{font-weight:700;white-space:nowrap;text-align:right}
+.lb li.me{color:var(--teal)}
+.lb .note{color:var(--mute);font-size:14px;margin:0}
+</style>
+
+<section class="card lb hide" id="lb">
+  <h3 id="lbh">Do'stlar natijalari</h3>
+  <ol id="lbl"></ol>
+  <p class="note" id="lbn">Yuklanmoqda…</p>
+</section>
+</div>
+
+<script>
+{
+const Q=[["Ambulator yordam nima?", ["Bemorni yotqizmasdan poliklinika yoki oilaviy shifokorda ko'rsatiladigan yordam", "Bemorni shifoxonaga yotqizib davolash", "Faqat tez tibbiy yordam", "Faqat jarrohlik yordam"]], ["P = A × Kp + D + Pr formulasida Kp nimani bildiradi?", ["Bitta kasallik bo'yicha tashriflarning takrorlanish koeffitsienti", "1000 aholiga kasallanish", "Dispanser tashriflari", "Profilaktik tashriflar"]], ["A = 200, Kp = 3, D = 100, Pr = 50 bo'lsa, 1000 aholiga ambulator tashriflar soni qancha?", ["750", "650", "850", "350"]], ["Statsionar yordamni rejalashtirishda R harfi nimani bildiradi?", ["Bemorning yotoqda bo'lishining o'rtacha davomiyligi", "Yotoqning o'rtacha yillik bandligi", "1000 aholiga yotoq aylanishi", "Kasalxonaga yotqizilganlar ulushi"]], ["Bo'limda oyiga 600 ta muolaja bajariladi, bir hamshira oyiga 200 ta muolaja bajaradi. Nechta hamshira kerak?", ["3", "2", "4", "6"]], ["Emlanishi kerak bo'lgan 500 bolaning 450 nafari emlandi. Emlash qamrovi qancha?", ["90%", "80%", "85%", "95%"]], ["Hamshiraga 40 ta chaqaloq biriktirilgan, 30 tasiga patronaj tashrifi qilindi. Qamrov qancha?", ["75%", "60%", "70%", "80%"]], ["Bir yotoq-kunining narxi 100 000 so'm, rejalashtirilgan hajm 500 yotoq-kun. Rejalashtirilgan xarajat qancha?", ["50 mln so'm", "5 mln so'm", "500 mln so'm", "15 mln so'm"]], ["Tibbiyot tashkilotining samarali ishlash algoritmida birinchi bosqich qaysi?", ["Sog'liqni saqlash holati va prognozini o'rganish", "Maqsad va vazifalarni belgilash", "Strategiyani ishlab chiqish", "Missiyani bajarish"]], ["Bo'limga bir oyda 1000 dona sarf materiali kerak, omborda 650 dona bor. Qo'shimcha ehtiyoj qancha?", ["350", "650", "450", "250"]], ["Dinamik qator nima?", ["Ko'rsatkichning vaqt davomida o'zgarishini ko'rsatuvchi qator", "Faqat o'rtacha miqdorlar qatori", "Bemorlarning jinsiy tarkibi", "Faqat o'lim ko'rsatkichlari"]], ["Momentli dinamik qatorga qaysi misol to'g'ri?", ["1-yanvar holatiga shifoxonadagi bemorlar soni", "Bir yil davomida kasallanganlar soni", "Oy davomida tug'ilganlar soni", "Yil davomida o'lganlar soni"]], ["Interval dinamik qatorga qaysi misol to'g'ri?", ["Bir yil davomida kasallangan bemorlar soni", "1-yanvar holatiga yotoqlar soni", "Ma'lum sanadagi aholi soni", "Bugungi kundagi bemorlar soni"]], ["2023-yilda 1350, 2024-yilda 1500 bemor bo'lgan. Mutlaq o'sish qancha?", ["150", "100", "50", "200"]], ["Shu ma'lumot bo'yicha o'sish sur'ati (T) qancha?", ["111,1%", "90%", "11,1%", "150%"]], ["Qo'shimcha o'sish sur'ati formulasi qaysi?", ["T − 100%", "T + 100%", "T × 100%", "T ÷ 100%"]], ["Bazisli usulda nima qilinadi?", ["Har bir yil bitta boshlang'ich yil bilan solishtiriladi", "Har bir yil oldingi yil bilan solishtiriladi", "Faqat oxirgi ikki yil solishtiriladi", "Yillar o'rtacha qiymat bilan solishtiriladi"]], ["Zanjirsimon usulda nima qilinadi?", ["Har bir yil undan oldingi yil bilan solishtiriladi", "Har bir yil bitta bazaga bog'lanadi", "Faqat birinchi yil hisobga olinadi", "Faqat eng katta qiymat olinadi"]], ["5 nafar bemorning davolanish muddati 5, 7, 8, 10, 10 kun. O'rtacha muddat qancha?", ["8 kun", "7 kun", "10 kun", "9 kun"]], ["5 kun — 2 bemor, 7 kun — 3 bemor, 10 kun — 5 bemor. Vaznli arifmetik o'rtacha qancha?", ["8,1 kun", "7 kun", "8 kun", "9 kun"]], ["Inson huquqlari nima?", ["Insonning butun umri davomida unga hamrohlik qiladigan huquq va erkinliklar", "Faqat davlat xizmatchilarining huquqlari", "Faqat bemorlarning huquqlari", "Faqat voyaga yetganlarning huquqlari"]], ["\"Barcha bir xil darajada inson huquqlariga ega\" — bu qaysi xususiyat?", ["Universallik", "Bo'linmaslik", "O'zaro bog'liqlik", "Ajralmaslik"]], ["\"Ularni hech qachon tortib olish mumkin emas\" — bu qaysi xususiyat?", ["Ajralmaslik", "Tenglik", "Kamsitmaslik", "Universallik"]], ["Etika nima?", ["Shaxs va jamiyat hayotida axloqning o'rni, shakllanishi, me'yorlari va qoidalarini o'rganuvchi fan", "Faqat huquqiy normalar to'plami", "Tibbiy asboblar haqidagi fan", "Davolash usullari majmuasi"]], ["\"Zarar qilma\" (Primum non nocere) tamoyili nimani anglatadi?", ["Vrach bemorga zarar yetkazmasligi kerak", "Vrach faqat dori yozishi kerak", "Bemor vrachga zarar yetkazmasligi kerak", "Vrach faqat tekshirishi kerak"]], ["Vrach etikasidagi \"Adolat\" tamoyili nimani bildiradi?", ["Barcha bemorlarga teng munosabatda bo'lish", "Faqat boy bemorlarga e'tibor berish", "Faqat og'ir bemorlarni davolash", "Faqat tanishlarga yordam berish"]], ["Kasbiy maxfiylik nimani anglatadi?", ["Bemor haqida olingan ma'lumotni oshkor qilmaslik", "Bemor haqida ma'lumotni hamma bilan bo'lishish", "Bemorni davolashdan bosh tortish", "Ma'lumotni faqat internetda e'lon qilish"]], ["Tibbiyot deontologiyasining xalqaro kodeksini kim tasdiqlagan?", ["Xalqaro vrachlar jamiyati (1949, Jeneva)", "Jahon sog'liqni saqlash tashkiloti", "BMT Xavfsizlik Kengashi", "Xalqaro Qizil Xoch"]], ["\"O'zbekiston shifokori\" qasamyodi qaysi yildan qabul qilinadi?", ["1996-yildan", "1991-yildan", "2001-yildan", "1949-yildan"]], ["\"Axborot olish va tanlash huquqi\" bo'yicha vrach nima qilishi kerak?", ["Bemorga davolash usullari haqida to'liq tushuntirish berishi", "Faqat dori nomini aytishi", "Bemorga hech narsa tushuntirmasligi", "Faqat yaqinlariga ma'lumot berishi"]], ["Jamoat sog'liqni saqlash fani nimani o'rganadi?", ["Aholi salomatligini va uni saqlash hamda mustahkamlash uchun ijtimoiy, tibbiy, tashkiliy choralarni", "Faqat jarrohlik usullarini", "Faqat dori vositalarini", "Faqat kasalliklar tarixini"]], ["Tibbiyot statistikasi nimani o'rganadi?", ["Aholining salomatlik holatini raqamlar, jadval va grafiklar yordamida", "Dori ishlab chiqarishni", "Shifoxona qurilishini", "Faqat anatomiyani"]], ["Quyidagilardan qaysi biri fanning maqsadlaridan biri?", ["Sog'liqni saqlash tizimining huquqiy asoslarini o'rgatish", "Dori ishlab chiqarishni o'rgatish", "Jarrohlik amaliyotini o'tkazish", "Faqat laboratoriya tahlillarini o'rgatish"]], ["Fanning qaysi fan bilan bog'liqligi ko'rsatilmagan?", ["Kimyo", "Falsafa", "Psixologiya", "Klinik fanlar"]], ["Falsafa va jamoat salomatligi fanining bog'liqligida falsafa nimani beradi?", ["Nazariy asosni", "Amaliy asosni", "Moliyaviy asosni", "Statistik hisobni"]], ["Sog'liqni saqlash muassasalari nomenklaturasi nima?", ["Muassasalarni turlarga ajratish va tartibga solish tizimi", "Dori vositalari ro'yxati", "Kasalliklar xalqaro tasnifi", "Tibbiy asboblar katalogi"]], ["Muassasalar nomenklaturasi nimaga xizmat qiladi?", ["Aholiga tibbiy yordam ko'rsatish darajasini belgilaydi", "Faqat dori narxini belgilaydi", "Faqat shifokorlar maoshini belgilaydi", "Faqat shifoxona rangini belgilaydi"]], ["Sog'liqni saqlash boshqaruv organlarining asosiy vazifasi nima?", ["Sifatli va adolatli tibbiy xizmatni ta'minlash, profilaktika va sog'lom turmush tarzini rivojlantirish", "Faqat dori sotish", "Faqat statistika yig'ish", "Faqat kadrlar tayyorlash"]], ["Tibbiyot statistikasi aholi salomatligini qanday vositalar yordamida o'rganadi?", ["Raqamlar, jadval va grafiklar orqali", "Faqat og'zaki suhbat orqali", "Faqat rasm chizish orqali", "Faqat taxmin qilish orqali"]], ["Jamoat sog'liqni saqlash fanining vazifalariga qaysi biri kiradi?", ["Aholi salomatligiga ta'sir qiluvchi ijtimoiy omillarni o'rganish", "Faqat dori ishlab chiqarish", "Faqat operatsiya qilish", "Faqat statistik jadval chizish"]], ["Tibbiyot huquqi nima?", ["Diagnostika, davolash va profilaktika jarayonida bemorlar, tibbiyot xodimlari va muassasalar o'rtasidagi munosabatlarni tartibga soluvchi qoida va me'yorlar majmuasi", "Faqat dori vositalari ro'yxati", "Faqat shifokorlar maoshi haqidagi qoida", "Faqat sud tartibi"]], ["Konstitutsiyaning 48-moddasida nima kafolatlangan?", ["Har bir fuqaroning malakali tibbiy xizmatdan foydalanish huquqi", "Mulkdor bo'lish huquqi", "Dam olish huquqi", "Bilim olish huquqi"]], ["Sog'liqni saqlash tizimini isloh qilish Davlat dasturi qaysi yillarga mo'ljallangan?", ["1998–2005", "1991–1995", "2003–2007", "2019–2025"]], ["2003-yil 26-fevraldagi Prezident Farmoni nimani belgiladi?", ["Islohotning ikkinchi bosqichi boshlanganini", "Islohotning tugaganini", "Islohotning birinchi bosqichi boshlanganini", "Islohot bekor qilinganini"]], ["Farmonga ko'ra tajriba tariqasida dastlab qaysi respublika ixtisoslashtirilgan markazlari tashkil etilgan?", ["Jarrohlik, urologiya, kardiologiya va ko'z mikroxirurgiyasi", "Stomatologiya, dermatologiya, nevrologiya, pediatriya", "Onkologiya, ftiziatriya, psixiatriya, narkologiya", "Travmatologiya, endokrinologiya, otorinolaringologiya, akusherlik"]], ["Sog'liqni saqlash tizimini isloh qilishni yanada chuqurlashtirish bo'yicha Prezident Farmoni qachon qabul qilingan?", ["2007-yil 19-sentyabr", "2003-yil 26-fevral", "2020-yil 10-aprel", "2021-yil 27-may"]], ["PF-6099 (18.11.2020) qaysi masalaga bag'ishlangan?", ["Sog'lom turmush tarzini keng tatbiq etish va ommaviy sportni rivojlantirishga", "Xalq tabobatini rivojlantirishga", "Gematologiya va onkologiya xizmatiga", "Qon donorligiga"]], ["2021-yil 27-maydagi PQ-5130-son Qaror qaysi xizmatni takomillashtirishga qaratilgan?", ["Gematologiya va onkologiya xizmatlari", "Xalq tabobati", "Sil kasalligidan himoya", "Radiatsion xavfsizlik"]], ["Mamlakatdagi tibbiyotning uch bosqichli milliy modeli qaysi javobda to'g'ri keltirilgan?", ["Birlamchi tibbiy-sanitariya, shoshilinch tez tibbiy yordam, ixtisoslashtirilgan tibbiy xizmat", "Poliklinika, sanatoriy, dorixona", "Statsionar, laboratoriya, reabilitatsiya", "Oilaviy shifokor, dorixona, sug'urta"]], ["Prezidentning sog'liqni saqlash xodimlari bilan ochiq muloqotiga tayyorgarlikda qancha murojaat va taklif kelib tushgan?", ["25 mingdan ortiq", "5 mingdan ortiq", "10 mingdan ortiq", "15 mingdan ortiq"]], ["Chala tug'ish homiladorlikning nechanchi to'liq haftasi tugamasidan oldin yuz beradigan tug'ruq?", ["37", "28", "32", "40"]], ["JSST tasnifida \"o'ta chala\" tug'ilish qaysi muddatga to'g'ri keladi?", ["28 haftagacha", "28 haftadan 32 haftagacha", "32 haftadan 37 haftagacha", "37 haftadan 40 haftagacha"]], ["\"Juda chala\" tug'ilish qaysi muddatda yuz beradi?", ["28 haftadan 32 haftagacha", "28 haftagacha", "32 haftadan 37 haftagacha", "37 haftadan keyin"]], ["\"O'rtacha yoki kech chala\" tug'ilish qaysi muddatda yuz beradi?", ["32 haftadan 37 haftagacha", "28 haftagacha", "28 haftadan 32 haftagacha", "37 haftadan 42 haftagacha"]], ["Quyidagilardan qaysi biri chala tug'ish xavf omiliga kiradi?", ["Oldingi homiladorlikda chala tug'ruq bo'lganligi", "Homiladorlikdan oldingi maslahat olish", "Muntazam antenatal kuzatuv", "To'g'ri ovqatlanish"]], ["Egizak yoki ko'p homilali homiladorlik nima hisoblanadi?", ["Chala tug'ish xavf omillaridan biri", "Sun'iy abort turi", "Perinatal o'limning oldini olish usuli", "Neonatal davrning bosqichi"]], ["Quyidagi kasalliklardan qaysilari chala tug'ish xavfini oshiradi?", ["Preeklampsiya, arterial gipertenziya, qandli diabet va ayrim surunkali kasalliklar", "Faqat shamollash", "Faqat teri kasalliklari", "Faqat ko'z kasalliklari"]], ["Chala tug'ish xavfini oshiruvchi omil qaysi javobda to'g'ri ko'rsatilgan?", ["Homiladorliklar oralig'ining juda qisqa bo'lishi va prenatal kuzatuvning yetarli emasligi", "Homiladorliklar oralig'ining uzoq bo'lishi", "Muntazam prenatal kuzatuv", "Sog'lom ovqatlanish"]], ["Xalqaro statistik ta'riflarda perinatal davr qachondan boshlanadi?", ["Homiladorlikning 22 to'liq haftasidan", "Homiladorlikning 12-haftasidan", "Tug'ilgandan keyingi 28-kundan", "Homiladorlikning 37-haftasidan"]], ["Perinatal davr qachon yakunlanadi?", ["Tug'ilgandan keyin 7 to'liq kun bilan", "Tug'ilgandan keyin 28 kun bilan", "Tug'ilgandan keyin 1 yil bilan", "Tug'ilgandan keyin 3 kun bilan"]], ["Perinatal o'lim nimalarning yig'indisi?", ["O'lik tug'ilishlar va hayotning dastlabki 7 kunida yuz bergan erta neonatal o'limlar", "Faqat o'lik tug'ilishlar soni", "Faqat 28 kundan keyingi o'limlar", "Faqat onalar o'limi"]], ["O'lik tug'ilish nima?", ["Tug'ruq vaqtida hayot belgilarisiz tug'ilish", "Tug'ilgandan keyin 7 kunda vafot etish", "Homilaning 10-haftada tushishi", "Chaqaloqning 28-kunda vafot etishi"]], ["Erta neonatal o'lim nima?", ["Tirik tug'ilgan chaqaloqning hayotining dastlabki 7 kunida vafot etishi", "Tug'ruq vaqtida hayot belgilarisiz tug'ilish", "Homilaning o'z-o'zidan tushishi", "Chaqaloqning 28 kundan keyin vafot etishi"]], ["Neonatal davr necha kungacha davom etadi?", ["28 kun", "7 kun", "14 kun", "60 kun"]], ["Perinatal o'limni hisoblashda nimalar ko'rsatilishi kerak?", ["Homiladorlik muddati va tug'ilish vazni bo'yicha qo'llaniladigan mezonlar", "Ota-onaning yoshi", "Faqat chaqaloq jinsi", "Faqat tug'ruqxona nomi"]], ["Quyidagilardan qaysi biri perinatal o'limga olib kelishi mumkin?", ["Yo'ldosh faoliyatining buzilishi va homila o'sishining cheklanishi", "Muntazam antenatal kuzatuv", "Homiladorlikdan oldingi maslahat", "Chaqaloqni ko'krak suti bilan boqish"]], ["Perinatal o'limning oldini olish choralari qaysi javobda to'g'ri?", ["Homiladorlikdan oldingi maslahat, surunkali kasalliklarni nazorat qilish, homiladorlikni erta aniqlash va muntazam antenatal kuzatuv", "Homiladorlikni kech aniqlash", "Malakali yordamga kech murojaat qilish", "Antenatal kuzatuvdan voz kechish"]], ["O'z-o'zidan abort (spontan homila tushishi) nima?", ["Homiladorlikning o'z-o'zidan tugashi", "Homiladorlikni tibbiy yoki jarrohlik usulida to'xtatish", "Chala tug'ish", "Tug'ruqdan keyingi qon ketish"]], ["Sun'iy abort nima?", ["Homiladorlikni tibbiy yoki jarrohlik usuli bilan to'xtatish", "Homiladorlikning o'z-o'zidan tugashi", "Rivojlanishi to'xtagan homiladorlik", "Chala tug'ish"]], ["To'liq abort qaysi holatni bildiradi?", ["Homiladorlik mahsulotlari bachadon bo'shlig'idan to'liq chiqqan", "Homiladorlik mahsulotlarining bir qismi bachadonda qoladi", "Embrion rivojlanishi to'xtagan, lekin bachadondan chiqmagan", "Homiladorlik o'z-o'zidan davom etadi"]], ["To'liq bo'lmagan abort qaysi holatni bildiradi?", ["Bachadonda homiladorlik mahsulotlarining bir qismi qolishi mumkin bo'lgan holat", "Homiladorlik mahsulotlari to'liq chiqqan holat", "Homiladorlik muddatidan oldin tugagan tug'ruq", "Homilaning o'lik tug'ilishi"]], ["Rivojlanmay qolgan homiladorlik nima?", ["Embrion yoki homila rivojlanishi to'xtagan, ammo bachadon bo'shlig'idan chiqmagan holat", "Homiladorlikning o'z-o'zidan tugashi", "Homiladorlikni jarrohlik usulida to'xtatish", "Homiladorlik mahsulotlari to'liq chiqqan holat"]], ["O'z-o'zidan homila tushishining mumkin bo'lgan sabablaridan biri qaysi?", ["Embriondagi xromosoma o'zgarishlari", "Vitamin qabul qilish", "Muntazam antenatal kuzatuv", "Emlash taqvimiga rioya qilish"]], ["Quyidagilardan qaysi biri o'z-o'zidan homila tushishining mumkin bo'lgan sababi hisoblanadi?", ["Tamaki, alkogol va ayrim zararli moddalar ta'siri", "Chaqaloqni emizish", "Muntazam antenatal kuzatuv", "Emlash"]], ["Bolalar yaslisi qaysi yoshdagi bolalar uchun?", ["1 yoshdan 3 yoshgacha", "0 yoshdan 1 yoshgacha", "3 yoshdan 7 yoshgacha", "7 yoshdan 17 yoshgacha"]], ["Bolalar bog'chasi qaysi yoshdagi bolalar uchun?", ["3 yoshdan 7 yoshgacha", "0 yoshdan 1 yoshgacha", "1 yoshdan 3 yoshgacha", "7 yoshdan 10 yoshgacha"]], ["Go'daklar uyi kimlar uchun mo'ljallangan?", ["0–3 yoshli ota-ona qaramog'idan mahrum, kasal yoki ijtimoiy muhtoj bolalar", "7–17 yoshli maktab o'quvchilari", "Faqat homilador ayollar", "Faqat 5–7 yoshli bolalar"]], ["MTM tibbiy xizmati odatda kim bilan hamkorlikda olib boriladi?", ["Bolalar poliklinikasi (oilaviy poliklinika) bilan", "Faqat dorixona bilan", "Shahar shifoxonasi reanimatsiyasi bilan", "Faqat sanatoriy bilan"]], ["MTM tibbiy xodimlari tarkibi qaysi javobda to'g'ri?", ["Shifokor-pediatr va hamshira (katta hamshira)", "Faqat shifokor-jarroh", "Faqat laborant", "Faqat farmatsevt"]], ["Izolyator nima?", ["Kasallangan bolani vaqtincha ajratish xonasi", "Dori-darmon saqlanadigan shkaf", "Bolalar ovqatlanadigan xona", "Jismoniy tarbiya zali"]], ["Hamshiraning ertalabki qabul (filtr)dagi vazifasi nima?", ["Har bir bolani ko'rish, tana haroratini o'lchash, tomoq va teri holatini tekshirish", "Bolalarni o'qitish", "Faqat menyu tuzish", "Faqat emlash"]], ["Filtrda kasallik belgilari aniqlangan bolalar nima qilinadi?", ["Guruhga qabul qilinmaydi va izolyatorga o'tkaziladi", "Guruhga qabul qilinib kuzatiladi", "Ovqatlanish xonasiga o'tkaziladi", "Sayrga chiqariladi"]], ["Antropometriya nimani o'lchashni o'z ichiga oladi?", ["Bo'y, vazn va ko'krak qafasi aylanasini", "Qon bosimi va pulsni", "Qon tahlilini", "Rentgen tasvirini"]], ["Adaptatsiya nima?", ["Bolalarni muassasaning yangi sharoitiga moslashtirish", "Emlash jadvali", "Ovqatlanish menyusi", "Dezinfeksiya usuli"]], ["Moslashuv davrida bola muassasada dastlab qancha vaqt qoldiriladi?", ["Qisqa vaqt", "Butun kun", "Tunda ham", "Bir hafta to'liq"]], ["Go'daklar uyida yangi tushgan bolalar qayerda kuzatiladi?", ["Alohida (karantin) guruhda", "Boshqa bolalar bilan bir guruhda", "Oshxonada", "Bosh shifokor xonasida"]], ["ATPM nima?", ["Akusherlik–terapevtik–pediatrlik majmuasi", "Aholi tibbiy-profilaktik markazi", "Ambulator terapevtik poliklinika", "Akusherlik-travmatologik markaz"]], ["ATPM tarkibiga qaysi bo'limlar kiradi?", ["Akusherlik-ginekologiya, terapevtik va pediatrik bo'limlar", "Faqat jarrohlik bo'limi", "Faqat stomatologiya", "Faqat reanimatsiya"]], ["Bolalarga tibbiy yordamning \"profilaktik yo'nalish\" tamoyiliga ko'ra asosiy e'tibor nimaga qaratiladi?", ["Kasallikni davolashdan ko'ra uning oldini olishga", "Faqat davolashga", "Faqat jarrohlikka", "Faqat dori sotishga"]], ["\"Uzluksizlik va izchillik\" tamoyili nimani anglatadi?", ["Poliklinika, statsionar va reabilitatsiya o'rtasida axborot almashinuvini, davolash to'xtab qolmasligini", "Faqat poliklinikada davolashni", "Bolani bir bo'g'inda qoldirishni", "Faqat ota-onalar bilan ishlashni"]], ["\"Bosqichlilik\" tamoyili nimani anglatadi?", ["Yordam birlamchi, ikkilamchi va uchlamchi darajalarda holat murakkabligiga qarab ko'rsatiladi", "Yordam faqat yangi tug'ilganlarga ko'rsatiladi", "Yordam faqat uyda ko'rsatiladi", "Yordam faqat pullik ko'rsatiladi"]], ["\"Oilaga yo'naltirilganlik\" tamoyiliga ko'ra ota-onalar kim hisoblanadi?", ["Parvarish va davolash jarayonining to'laqonli ishtirokchisi", "Davolashga aralashmaydigan shaxslar", "Qaror qabul qiluvchi yagona shaxslar", "Hech narsa tushuntirilmaydigan shaxslar"]], ["Chaqaloqlik davri qancha vaqtni qamrab oladi?", ["0–28 kun", "0–7 kun", "1–3 yosh", "3–7 yosh"]], ["Ko'krak yoshi qaysi davrni qamrab oladi?", ["28 kundan 1 yoshgacha", "0–28 kun", "1–3 yosh", "3–7 yosh"]], ["Qaysi yosh davrida jarohat va zaharlanish xavfi yuqori bo'ladi?", ["Erta bolalik (1–3 yosh)", "Chaqaloqlik", "Maktab yoshi", "17 yoshdan keyin"]], ["Maktabgacha yosh davrida qaysi kasalliklar ko'p uchraydi?", ["O'tkir respirator kasalliklar", "Tug'ma nuqsonlar", "Faqat qon kasalliklari", "Faqat jarohatlar"]], ["Birlamchi tibbiy-sanitariya yordami qayerda ko'rsatiladi?", ["Oilaviy poliklinikalar, qishloq vrachlik punktlari va oilaviy shifokor xizmati orqali", "Respublika ixtisoslashtirilgan markazlarida", "Faqat shahar bolalar shifoxonasida", "Faqat ilmiy institutlarda"]], ["Ikkilamchi (ixtisoslashtirilgan) yordam qayerda ko'rsatiladi?", ["Tuman va shahar bolalar shifoxonalari, ixtisoslashtirilgan bo'limlar va diagnostika markazlarida", "Oilaviy shifokor qabulida", "Respublika markazlarida", "Uyda patronaj orqali"]], ["Uchlamchi (yuqori ixtisoslashtirilgan) yordam qayerda ko'rsatiladi?", ["Respublika darajasidagi ixtisoslashtirilgan markazlarda", "Qishloq vrachlik punktida", "Bolalar bog'chasida", "Uyda"]], ["Bolalar poliklinikasi qaysi tamoyil asosida ishlaydi?", ["Hududiy-uchastka tamoyili", "Faqat navbat tamoyili", "Tasodifiy tamoyil", "Faqat pullik tamoyil"]], ["Yangi tug'ilgan chaqaloqqa birinchi patronaj odatda qachon amalga oshiriladi?", ["Tug'ruqxonadan chiqarilgandan keyingi dastlabki 1–3 kun ichida", "Tug'ilgandan 1 oy keyin", "6 oyligida", "1 yoshida"]], ["Birlamchi patronajda nimalar baholanadi?", ["Bolaning umumiy holati, kindik qoldig'i, emizish va uyning sanitariya holati", "Faqat bolaning ismi", "Faqat ota-onaning ish joyi", "Faqat vaksina narxi"]], ["Sog'liq guruhlaridan I guruhga qaysi bolalar kiradi?", ["Surunkali kasalliklari va funksional og'ishlari yo'q, rivojlanishi yoshiga mos sog'lom bolalar", "Og'ir surunkali kasalligi bor bolalar", "Tez-tez kasallanadigan xavf guruhidagi bolalar", "Nogiron bolalar"]], ["II sog'liq guruhi qanday nomlanadi?", ["Xavf guruhi", "Sog'lom bolalar", "Kompensatsiya bosqichi", "Subkompensatsiya"]], ["V sog'liq guruhi qanday nomlanadi?", ["Dekompensatsiya", "Kompensatsiya", "Sog'lom bolalar", "Xavf guruhi"]], ["Yangi tug'ilgan chaqaloqlarda skrining qaysi kasalliklarni aniqlash uchun o'tkaziladi?", ["Fenilketonuriya va tug'ma gipotireoz", "Gripp va angina", "Karies", "Qizamiq va qizilcha"]], ["Vaksinalar sovuq zanjir bo'yicha odatda qaysi haroratda saqlanadi?", ["+2…+8 °C", "0…−10 °C", "+15…+25 °C", "+30…+35 °C"]], ["Emlashdan keyin bola kamida qancha vaqt kuzatiladi?", ["30 daqiqa", "5 daqiqa", "10 daqiqa", "15 daqiqa"]], ["Bolada shoshilinch holatda ABC tamoyili bo'yicha nimalar baholanadi?", ["Hushyorlik, nafas yo'llari, nafas olish va qon aylanishi", "Faqat tana vazni", "Faqat ishtaha", "Faqat uyqu davomiyligi"]], ["Bolaning o'sishi, kasalliklari va kuzatuv natijalari qayd etiladigan asosiy hujjat qaysi?", ["Bola rivojlanish tarixi", "Emlash kartasi", "Patronaj daftari", "Qabul jurnali"]], ["Shahar shifoxonasi nima?", ["Shahar aholisiga statsionar tibbiy yordam ko'rsatadigan davolash-profilaktika muassasasi", "Faqat dorixona", "Faqat laboratoriya", "Faqat sanitariya nazorati muassasasi"]], ["Muassasaning umumiy faoliyati, tibbiy yordam sifati, resurslar va xavfsizlik uchun mas'ul rahbar kim?", ["Bosh shifokor", "Palata hamshirasi", "Katta hamshira", "Kichik tibbiyot xodimi"]], ["Hamshiralik xizmatini tashkil etadigan, o'rta va kichik tibbiyot xodimlari ishini muvofiqlashtiradigan xodim kim?", ["Bosh hamshira", "Palata hamshirasi", "Bo'lim mudiri", "Navbatchi shifokor"]], ["Bo'lim hamshiralarining ish jadvali, vazifalar taqsimoti, dori va sarf materiallari hisobini kim nazorat qiladi?", ["Katta hamshira", "Palata hamshirasi", "Bosh shifokor", "Sanitarka"]], ["Bemorlarni kuzatadigan, tayinlovlarni bajaradigan, parvarish va hujjatlashtirishni olib boradigan xodim kim?", ["Palata hamshirasi", "Bosh shifokor", "Davolash ishlari bo'yicha o'rinbosar", "Xo'jalik xodimi"]], ["Shifoxonaga kelgan bemor bilan birinchi aloqa nuqtasi qaysi bo'lim?", ["Qabul bo'limi", "Laboratoriya", "Dorixona", "Arxiv"]], ["Hayot uchun xavfli holatlarda qabul bo'limida nima ustun turadi?", ["Saralash va shoshilinch yordam", "Hujjatlarni rasmiylashtirish", "Ro'yxatga olish jurnalini to'ldirish", "Bemorning yaqinlarini kutish"]], ["Bemor shaxsini aniqlashda qanday tekshiruv tartibidan foydalanish maqsadga muvofiq?", ["Kamida ikki identifikatorli tekshiruv", "Faqat xona raqami bo'yicha", "Faqat yaqinlarining so'zi bo'yicha", "Hech qanday tekshiruvsiz"]], ["Hayotiy ko'rsatkichlarga qaysilar kiradi?", ["Tana harorati, puls, nafas soni, arterial bosim", "Bo'y va vazn", "Qon guruhi va rezus", "Ko'z rangi va soch rangi"]], ["Dori berishdan oldin hamshira nimalarni tekshiradi?", ["Bemor shaxsi, preparat, doza, yuborish yo'li va vaqtini", "Faqat narxini", "Faqat qadoq rangini", "Faqat ishlab chiqaruvchini"]], ["Hamshiralik jarayonining ikkinchi bosqichi qaysi?", ["Hamshiralik muammolarini aniqlash", "Baholash", "Rejalashtirish", "Amalga oshirish"]], ["Qo'lqop va qo'l gigiyenasi o'rtasidagi munosabat qaysi javobda to'g'ri?", ["Qo'lqop qo'l gigiyenasining o'rnini bosmaydi", "Qo'lqop qo'l gigiyenasining o'rnini to'liq bosadi", "Qo'l gigiyenasi faqat qo'lqopsiz muolajada kerak", "Qo'lqop kiyilsa qo'l gigiyenasi umuman kerak emas"]], ["Igna va boshqa o'tkir buyumlar qanday yo'qotiladi?", ["Qopqoq kiydirmasdan, maxsus teshilmaydigan idishga tashlanadi", "Qayta qopqoq kiydirilib, oddiy idishga tashlanadi", "Oddiy chiqindi qutisiga tashlanadi", "Cho'ntakka solib olib ketiladi"]], ["Qo'l gigiyenasi qachon bajariladi?", ["Bemor bilan aloqadan oldin va keyin, aseptik muolajadan oldin", "Faqat smena oxirida", "Faqat ovqatdan oldin", "Faqat qo'lqop yechilganda"]], ["Tibbiy chiqindilar bilan qanday munosabatda bo'linadi?", ["Turi bo'yicha ajratiladi, xavfsiz yig'iladi va topshiriladi", "Hammasi bitta idishga tashlanadi", "Oddiy axlatga qo'shiladi", "Kanalizatsiyaga tashlanadi"]], ["Tibbiy hujjatlarni yuritishda qaysi talab to'g'ri?", ["Hujjatlar faqat haqiqatda bajarilgan ishlar asosida to'ldiriladi", "Xatoni yashirish mumkin", "Bajarilmagan muolajani bajarilgan deb yozish mumkin", "Hujjatlar bir necha kundan keyin eslab to'ldiriladi"]], ["Quyidagilardan qaysi biri bemor xavfsizligining asosiy tamoyili?", ["Bemorni to'g'ri identifikatsiya qilish", "Dori vositalarini ochiq saqlash", "Xatolar haqida xabar bermaslik", "Bemor maxfiyligini e'tiborsiz qoldirish"]], ["Hamshira yuritishi mumkin bo'lgan hujjatlarga qaysilar kiradi?", ["Kuzatuv varaqalari, dori va muolajalar bajarilganini qayd etish jurnallari, navbatchilikni topshirish-qabul qaydlari", "Faqat bosh shifokor buyruqlari", "Faqat moliya hisoboti", "Faqat ish haqi qaydlari"]], ["Bemorni boshqa muassasaga o'tkazishda qabul qiluvchi xodimga nimalar topshiriladi?", ["Tashxis, asosiy muammolar, allergiyalar, berilgan dorilar va davom etishi kerak bo'lgan muolajalar", "Faqat bemor ismi", "Faqat palata raqami", "Faqat ovqat menyusi"]], ["Terapevtik bo'limdagi 68 yoshli bemor o'rnidan turganda boshi aylanib, rangi oqarsa, hamshira birinchi navbatda nima qiladi?", ["Bemorni yiqilishdan himoya qilib xavfsiz holatga keltiradi va yolg'iz qoldirmaydi", "Bemorni mustaqil yurgizadi", "Bemorni yolg'iz qoldirib shifokorni chaqiradi", "Hech narsa qilmay kutadi"]], ["Bemorni shifoxonadan chiqarishdan oldin unga nimalar tushuntiriladi?", ["Dori qabul qilish tartibi, parhez, faollik, yara parvarishi, nazorat ko'rigi va xavf belgilari", "Faqat shifoxona narxi", "Faqat yotoq raqami", "Hech narsa tushuntirilmaydi"]], ["Reanimatsiya va intensiv terapiya bo'limining asosiy mutaxassislari kimlar?", ["Anesteziolog-reanimatolog va reanimatsiya hamshirasi", "Pediatr va bolalar hamshirasi", "Urolog va hamshira", "Fizioterapiya shifokori"]], ["DSENMning asosiy vazifasi nima?", ["Aholi salomatligini yashash muhiti, zararli omillar ta'siri va kasalliklar tarqalishi bilan bog'liq o'rganish hamda profilaktika choralarini ishlab chiqish", "Faqat davolash", "Faqat dori sotish", "Faqat tug'ruq o'tkazish"]], ["Taqdimotda DSENM nechta bo'limdan iborat deb ko'rsatilgan?", ["9", "5", "7", "12"]], ["Epidemiologiya bo'limi qaysi darajalarda bo'ladi?", ["Tuman, shahar va viloyat darajasida", "Faqat respublika darajasida", "Faqat qishloqlarda", "Faqat bog'chalarda"]], ["Epidemiologiya bo'limi yuqumli kasallik chiqqanda qancha vaqt ichida epidemiologik o'choqqa boradi?", ["24/48 soat", "7 kun", "1 oy", "2 hafta"]], ["Epidemiologiya bo'limi epidemik o'choqda kasallanganlarni nima qiladi?", ["Alohidalaydi (izolyatsiya qiladi)", "Uyiga qaytaradi", "Maktabga yuboradi", "Kuzatmaydi"]], ["Epidemiologiya bo'limi yuqumli kasalliklar bo'yicha qanday hisobotlar tayyorlaydi?", ["Oylik va yillik", "Faqat kunlik", "Faqat 5 yillik", "Faqat haftalik"]], ["Mehnat gigiyenasi vrachining vazifasi nima?", ["Ishchilar sog'lig'ini muhofaza qilish, tibbiy ko'riklardan o'tishini tashkil qilish va kasb kasalliklarini oldini olish", "Oziq-ovqat bozorini nazorat qilish", "Bolalar bog'chalarini nazorat qilish", "Vaksinalarni saqlash"]], ["Kommunal gigiyena vrachi nimalarni nazorat qiladi?", ["Tuproq, suv, havo namunalarini hamda dorixona, sartaroshxona, ovqatlanish shahobchalari va shifoxonalarni", "Faqat ishchilar tibbiy ko'rigini", "Faqat bolalar ovqatini", "Faqat parazit tahlillarini"]], ["Ovqatlanish gigiyenasi vrachi nima uchun mas'ul?", ["Oziq-ovqat mahsulotlarini ishlab chiqarish, saqlash, tahlil qilish va bozor ishi uchun", "Vaksinalarni saqlash uchun", "Kemiruvchilarga qarshi kurash uchun", "Ishchilar tibbiy ko'rigi uchun"]], ["Bolalar va o'smirlar gigiyenasi vrachi qayerlarda nazorat olib boradi?", ["MTM, maktab, kollej, texnikum va universitetlarda", "Faqat shifoxonalarda", "Faqat dorixonalarda", "Faqat sartaroshxonalarda"]], ["Jamoatchilik bilan ishlash vrachi nima qiladi?", ["Joylarda profilaktik tadbirlar o'tkazadi", "Bakteriologik tahlil qiladi", "Parazit tahlillarini o'tkazadi", "Vaksinalarni saqlaydi"]], ["Sanitariya-gigiyena laboratoriyasida nimalar tekshiriladi?", ["Tuproq, suv va havo namunalari", "Faqat bemor qoni", "Faqat parazit tahlillari", "Faqat vaksinalar"]], ["Bakteriologik laboratoriyada nimalar tekshiriladi?", ["Oziq-ovqat namunalari va bemorlardan olingan bakmateriallar", "Faqat tuproq namunalari", "Faqat havo namunalari", "Faqat suv o'tkazgich quvurlari"]], ["Parazitologiya bo'limi nimani tekshiradi?", ["Parazit tahlillarini", "Oziq-ovqat narxini", "Havo harorati", "Vaksina seriyalarini"]], ["O'ta xavfli infeksiyalar bo'limi qaysi kasalliklarning oldini olishga qaratilgan?", ["Vabo, o'lat, brutsellyoz, kuydirgi, tulyaremiya va boshqalar", "Gripp va ORVI", "Qizamiq va qizilcha", "Karies va gingivit"]], ["Vaksinalarni saqlash bo'limida vaksinalar qanday saqlanadi?", ["Sovuq zanjir qoidasiga ko'ra", "Xona haroratida", "Quyosh nurida", "Muzlatkichsiz, ochiq joyda"]], ["Vaksinalarni saqlash bo'limi oilaviy poliklinikalardan vaksinatsiya hisobotini qanchalik tez-tez oladi?", ["Har oy", "Har kuni", "Har 5 yilda", "Hech qachon"]], ["Deratizatsiya qaysi ishga qarshi qaratilgan?", ["Kemiruvchilarga qarshi", "Hasharotlarga qarshi", "Bakteriyalarga qarshi", "Viruslarga qarshi"]]];
+const WHY=["Ambulator yordam bemorni statsionarga yotqizmasdan ko'rsatiladi.","A — kasallanish, Kp — takroriy tashriflar koeffitsienti, D — dispanser, Pr — profilaktik tashriflar.","200 × 3 + 100 + 50 = 750.","R — bemorning yotoqda o'rtacha bo'lish muddati.","600 / 200 = 3.","450 / 500 × 100% = 90%.","30 / 40 × 100% = 75%.","100 000 × 500 = 50 000 000 so'm.","Avval sog'liqni saqlash holati va prognozi o'rganiladi.","1000 − 650 = 350.","","","1500 − 1350 = 150.","1500 / 1350 × 100% ≈ 111,1%.","","","","","(5+7+8+10+10) / 5 = 8.","(5×2 + 7×3 + 10×5) / 10 = 8,1."];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let set=[],i=0,score=0,wrong=[],name="",mode="b",from=1,to=10;
+try{$("nm").value=localStorage.getItem("js_name")||"";mode=localStorage.getItem("js_mode")||"b";to=+localStorage.getItem("js_to")||10;from=mode==="c"?1:to-9}catch(e){}
+const key=()=>`${from}-${to}`;
+function chips(){
+  [...$("md").children].forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  let h="";
+  for(let e=10;e<=Q.length;e+=10){const f=mode==="c"?1:e-9;h+=`<button data-t="${e}" class="${e===to?"on":""}">${f}–${e}</button>`}
+  $("ch").innerHTML=h;
+  $("gi").textContent=`${to-from+1} ta savol`;
+  $("lbh").textContent=`Do'stlar natijalari: ${from}–${to}`;
+  if(typeof loadLB==="function")loadLB();
+}
+function pickRange(t){to=t;from=mode==="c"?1:t-9;try{localStorage.setItem("js_mode",mode);localStorage.setItem("js_to",to)}catch(e){}chips()}
+$("md").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;pickRange(mode==="c"&&to===10?20:to)});
+$("ch").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pickRange(+b.dataset.t)});
+
+function start(){
+  name=$("nm").value.trim();
+  if(!name){$("nm").focus();$("nm").placeholder="Avval ismingizni yozing";return}
+  try{localStorage.setItem("js_name",name)}catch(e){}
+  const part=[];for(let k=from-1;k<to;k++)part.push({t:Q[k][0],right:Q[k][1][0],opts:mix(Q[k][1]),why:WHY[k]||"",n:k+1});
+  set=mix(part);
+  i=0;score=0;wrong=[];log=[];runId=Date.now();push(false);
+  $("start").classList.add("hide");$("end").classList.add("hide");$("quiz").classList.remove("hide");
+  show();window.scrollTo({top:0});
+}
+function show(){
+  const q=set[i];
+  $("cnt").textContent=`Savol ${i+1} / ${set.length} · ${from}–${to}`;
+  $("sc").textContent=`To'g'ri: ${score}`;
+  $("pb").style.width=(i/set.length*100)+"%";
+  $("qt").textContent=q.t;
+  $("op").innerHTML=q.opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("");
+  $("fb").innerHTML="";
+  $("nx").disabled=true;
+  $("nx").textContent=i===set.length-1?"Natijani ko'rish":"Keyingi";
+}
+$("op").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b||b.disabled)return;
+  const q=set[i],pick=q.opts[+b.dataset.k],ok=pick===q.right;
+  [...$("op").children].forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.k]===q.right)x.classList.add("ok")});
+  if(ok)score++;else{b.classList.add("no");wrong.push({t:q.t,y:pick,c:q.right,n:q.n})}
+  log.push({n:q.n,y:pick,ok});push(i===set.length-1);
+  $("sc").textContent=`To'g'ri: ${score}`;
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><strong>${ok?"To'g'ri!":"Noto'g'ri"}</strong>${ok?esc(q.why):"To'g'ri javob: "+esc(q.right)+(q.why?". "+esc(q.why):"")}</div>`;
+  $("nx").disabled=false;$("nx").focus();
+});
+$("nx").addEventListener("click",()=>{i++;if(i<set.length)show();else finish()});
+$("go").addEventListener("click",start);
+$("nm").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+$("again").addEventListener("click",()=>{$("end").classList.add("hide");$("start").classList.remove("hide");chips();window.scrollTo({top:0})});
+
+function finish(){
+  const n=set.length,pc=Math.round(score/n*100);
+  $("quiz").classList.add("hide");$("end").classList.remove("hide");
+  $("rg").style.setProperty("--p",pc);
+  $("rs").textContent=score;$("rt").textContent="/ "+n;
+  $("rh").textContent=score===n?"Ajoyib, hammasi to'g'ri!":pc>=70?"Yaxshi natija!":"Yana bir bor ko'rib chiqing";
+  $("rp").textContent=`${name}, ${from}–${to} savollardan ${n} tasining ${score} tasiga to'g'ri javob berdingiz (${pc}%).`;
+  $("cpm").textContent="";
+  wrong.sort((a,b)=>a.n-b.n);
+  $("rev").innerHTML=wrong.length?`<h3>Xato javoblar</h3>`+wrong.map(w=>`<div class="rv"><p>${w.n}. ${esc(w.t)}</p><div class="y">Sizning javobingiz: ${esc(w.y)}</div><div class="c">To'g'ri javob: ${esc(w.c)}</div></div>`).join(""):"";
+  save(n);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("cp").addEventListener("click",async()=>{
+  const t=`Jamoat salomatligi testi (${from}–${to}): ${name} — ${score}/${set.length}`+(wrong.length?`\nXato savollar: ${wrong.map(w=>w.n).join(", ")}`:"");
+  try{await navigator.clipboard.writeText(t);$("cpm").textContent="Nusxalandi. Do'stlaringizga yuboring."}
+  catch(e){$("cpm").textContent=t}
+});
+
+/* shared results via /api */
+const ID=(()=>{let v="";try{v=localStorage.getItem("js_id")||""}catch(e){}if(!/^[A-Za-z0-9-]{8,64}$/.test(v)){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));try{localStorage.setItem("js_id",v)}catch(e){}}return v})();
+let log=[],runId=0,chain=Promise.resolve(),rows=[],api=true;
+const post=(u,d)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+function push(done){
+  if(!api)return;
+  const d={id:ID,name,range:key(),total:set.length,i:log.length,score,done,start:runId,a:log.slice()};
+  chain=chain.then(()=>post("/api/progress",d)).then(()=>{if(done)loadLB()}).catch(()=>{if(done)$("lbn").textContent="Natijangizni umumiy ro'yxatga yozib bo'lmadi. Uni nusxalab yuboring."});
+}
+function save(){}
+function drawLB(){
+  $("lb").classList.remove("hide");
+  const r=rows.slice().sort((a,b)=>(b.s/(b.n||1))-(a.s/(a.n||1))||a.at-b.at);
+  $("lbl").innerHTML=r.map((x,j)=>`<li class="${x.id===ID?"me":""}"><em>${j+1}.</em><span>${esc(x.name||"Ishtirokchi")}</span><span class="s">${Number(x.s)||0} / ${Number(x.n)||0}</span></li>`).join("");
+  $("lbn").textContent=r.length?"Har kimning shu bo'limdagi oxirgi urinishi ko'rsatiladi.":"Bu bo'limni hali hech kim ishlamagan. Birinchi bo'ling!";
+}
+let lbReq=0;
+function loadLB(){
+  const k=key(),my=++lbReq;
+  $("lbn").textContent="Yuklanmoqda…";
+  fetch("/api/results?range="+encodeURIComponent(k)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+    if(my!==lbReq)return;
+    rows=(j.items||[]).map(x=>({id:String(x.id||""),name:String(x.name||""),s:Number(x.s)||0,n:Number(x.n)||0,at:Number(x.at)||0}));
+    drawLB();
+  }).catch(()=>{if(my===lbReq){$("lb").classList.remove("hide");$("lbl").innerHTML="";$("lbn").textContent="Natijalarni yuklab bo'lmadi."}});
+}
+chips();
+}
+</script>
+</body>
+</html>

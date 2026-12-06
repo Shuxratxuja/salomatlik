@@ -1,0 +1,6 @@
+{
+  "name": "jamoat-salomatligi-test",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}
