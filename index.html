@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jamoat salomatligi testi</title>
+<title>Ingliz tili</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +31,7 @@ button,input{font:inherit}
 </head>
 <body>
 <div class="wrap">
-<h1>Jamoat salomatligi testi</h1>
+<h1>Ingliz tili testi</h1>
 <p class="sub">36 ta savol. Har 10 tadan alohida yoki boshidan ketma-ket qo'shib ishlashingiz mumkin. Savollar va javoblar tartibi har safar aralashadi.</p>
 
 <style>
@@ -203,7 +203,7 @@ function finish(){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 $("cp").addEventListener("click",async()=>{
-  const t=`Jamoat salomatligi testi (${from}–${to}): ${name} — ${score}/${set.length}`+(wrong.length?`\nXato savollar: ${wrong.map(w=>w.n).join(", ")}`:"");
+  const t=`Ingliz tili testi (${from}–${to}): ${name} — ${score}/${set.length}`+(wrong.length?`\nXato savollar: ${wrong.map(w=>w.n).join(", ")}`:"");
   try{await navigator.clipboard.writeText(t);$("cpm").textContent="Nusxalandi. Do'stlaringizga yuboring."}
   catch(e){$("cpm").textContent=t}
 });
